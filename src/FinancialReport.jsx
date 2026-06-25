@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 // Backend API URL
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://tea-shop-pos-backend.onrender.com/api";
 
 function FinancialReport() {
 

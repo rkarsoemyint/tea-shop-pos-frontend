@@ -12,7 +12,7 @@ import ExpenseAdmin from './ExpenseAdmin';
 import FinancialReport from './FinancialReport';
 
 // Backend API URL
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://tea-shop-pos-backend.onrender.com/api";
 
 function Navbar({ user, logout, isCartOpenMobile }) {
   if (!user || user.role !== "admin") return null;
