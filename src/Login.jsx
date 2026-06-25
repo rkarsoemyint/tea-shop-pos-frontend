@@ -21,7 +21,6 @@ function Login({ setUser }) {
     setError("");
     setLoading(true);
 
- 
     if (username.toLowerCase().trim() === 'admin' && password === 'admin123') {
       const adminUserData = {
         staffName: "Thant Zin Oo",
@@ -36,7 +35,6 @@ function Login({ setUser }) {
       return;
     }
 
-  
     try {
       const res = await axios.post(`${API_URL}/login`, {
         username: username.toLowerCase().trim(),
@@ -65,7 +63,7 @@ function Login({ setUser }) {
     <div className="min-h-screen flex items-center justify-center bg-slate-100 font-sans p-4">
       <form 
         onSubmit={handleLogin} 
-        className="bg-white p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] shadow-xl w-full sm:w-96 border border-slate-100 relative overflow-hidden"
+        className="bg-white p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] shadow-xl w-full sm:w-[450px] border border-slate-100 relative overflow-hidden"
       >
         <div className="absolute top-0 inset-x-0 h-2 bg-blue-600"></div>
 
@@ -111,27 +109,40 @@ function Login({ setUser }) {
           {loading ? "VERIFYING..." : "LOGIN"}
         </button>
 
-       
+        {/* --- Quick Demo Section --- */}
         <div className="mt-6 pt-5 border-t border-dashed border-slate-200">
           <div className="text-center text-[10px] font-black text-slate-400 uppercase tracking-wider mb-3">
             ✨ Quick Demo Access
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {/* Admin Button */}
             <button
               type="button" 
               onClick={() => fillDemoAccount("admin", "admin123")}
-              className="px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-black text-[11px] rounded-xl transition-all uppercase tracking-tight flex flex-col items-center gap-0.5 shadow-sm active:scale-95"
+              className="px-2 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-black text-[10px] rounded-xl transition-all uppercase tracking-tight flex flex-col items-center justify-center gap-0.5 shadow-sm active:scale-95"
             >
-              <span>📊 ADMIN ROLE</span>
-              <span className="text-[9px] text-slate-400 font-normal lowercase">(admin / admin123)</span>
+              <span>📊 ADMIN</span>
+              <span className="text-[8px] text-slate-400 font-normal lowercase">(admin / admin123)</span>
             </button>
+
+            {/* Waiter Button */}
             <button
               type="button"
               onClick={() => fillDemoAccount("waiter123", "123456")} 
-              className="px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-black text-[11px] rounded-xl transition-all uppercase tracking-tight flex flex-col items-center gap-0.5 shadow-sm active:scale-95"
+              className="px-2 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-black text-[10px] rounded-xl transition-all uppercase tracking-tight flex flex-col items-center justify-center gap-0.5 shadow-sm active:scale-95"
             >
-              <span>🏃‍♂️ WAITER ROLE</span>
-              <span className="text-[9px] text-slate-400 font-normal lowercase">(waiter123 / 123456)</span>
+              <span>🏃‍♂️ WAITER</span>
+              <span className="text-[8px] text-slate-400 font-normal lowercase">(waiter123 / 123456)</span>
+            </button>
+
+            {/* Kitchen Button (အသစ်ထည့်ထားသည်) */}
+            <button
+              type="button"
+              onClick={() => fillDemoAccount("kitchen123", "123456")} 
+              className="px-2 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-black text-[10px] rounded-xl transition-all uppercase tracking-tight flex flex-col items-center justify-center gap-0.5 shadow-sm active:scale-95"
+            >
+              <span>🍳 KITCHEN</span>
+              <span className="text-[8px] text-slate-400 font-normal lowercase">(kitchen123 / 123456)</span>
             </button>
           </div>
         </div>
