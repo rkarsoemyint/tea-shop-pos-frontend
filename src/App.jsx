@@ -14,23 +14,35 @@ import FinancialReport from './FinancialReport';
 
 
 function Navbar({ user, logout, isCartOpenMobile }) {
+  const [isOpen, setIsOpen] = useState(false);
   if (!user || user.role !== "admin") return null;
 
   return (
     
     <nav className={`bg-slate-900 text-white p-4 flex justify-between items-center shadow-lg sticky top-0 font-sans transition-all ${isCartOpenMobile ? 'z-30' : 'z-50'}`}>
       
-      
-      <div className="flex items-center gap-4 font-bold overflow-x-auto max-w-[70%] sm:max-w-none scrollbar-none select-none whitespace-nowrap">
-        <Link to="/" className="flex-shrink-0 hover:text-blue-400 text-xs sm:text-sm">🏃‍♂️ WAITER</Link>
-        <Link to="/counter" className="flex-shrink-0 hover:text-blue-400 text-xs sm:text-sm">📊 COUNTER</Link>
-        <Link to="/kitchen" className="flex-shrink-0 hover:text-orange-400 text-xs sm:text-sm">🍳 KITCHEN</Link>
-        <Link to="/expenses" className="flex-shrink-0 hover:text-rose-400 text-xs sm:text-sm">💸 EXPENSES</Link>
-        <Link to="/financial-summary" className="flex-shrink-0 hover:text-green-400 text-xs sm:text-sm">💰 FINANCE</Link>  
-        <Link to="/admin/menu" className="flex-shrink-0 hover:text-orange-400 text-xs sm:text-sm">🍔 MENU</Link>
-        <Link to="/admin/staff" className="flex-shrink-0 hover:text-purple-400 text-xs sm:text-sm">👥 STAFF</Link>
-        <Link to="/admin/report" className="flex-shrink-0 hover:text-green-400 text-xs sm:text-sm">📈 SALES</Link>
+    
+      <div className="hidden lg:flex items-center gap-4 font-bold select-none whitespace-nowrap">
+        <Link to="/" className="hover:text-blue-400 text-xs sm:text-sm">🏃‍♂️ WAITER</Link>
+        <Link to="/counter" className="hover:text-blue-400 text-xs sm:text-sm">📊 COUNTER</Link>
+        <Link to="/kitchen" className="hover:text-orange-400 text-xs sm:text-sm">🍳 KITCHEN</Link>
+        <Link to="/expenses" className="hover:text-rose-400 text-xs sm:text-sm">💸 EXPENSES</Link>
+        <Link to="/financial-summary" className="hover:text-green-400 text-xs sm:text-sm">💰 FINANCE</Link>  
+        <Link to="/admin/menu" className="hover:text-orange-400 text-xs sm:text-sm">🍔 MENU</Link>
+        <Link to="/admin/staff" className="hover:text-purple-400 text-xs sm:text-sm">👥 STAFF</Link>
+        <Link to="/admin/report" className="hover:text-green-400 text-xs sm:text-sm">📈 SALES</Link>
       </div>
+
+      
+      <div className="lg:hidden flex items-center">
+        <button 
+          onClick={() => setIsOpen(!isOpen)} 
+          className="text-white hover:text-blue-400 focus:outline-none p-2 text-xl font-bold"
+        >
+          {isOpen ? "✖" : "☰"} <span className="text-xs font-black ml-1">MENU</span>
+        </button>
+      </div>
+
       
       <div className="flex items-center gap-3 ml-2 border-l border-slate-700 pl-3 flex-shrink-0">
         <div className="hidden md:block text-right">
@@ -41,6 +53,26 @@ function Navbar({ user, logout, isCartOpenMobile }) {
           LOGOUT
         </button>
       </div>
+
+   
+      {isOpen && (
+        <div className="absolute top-full left-0 right-0 bg-slate-900 border-t border-slate-800 p-4 flex flex-col gap-3 lg:hidden shadow-xl animate-in fade-in slide-in-from-top-5 duration-200">
+          <Link to="/" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">🏃‍♂️ WAITER</Link>
+          <Link to="/counter" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">📊 COUNTER</Link>
+          <Link to="/kitchen" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">🍳 KITCHEN</Link>
+          <Link to="/expenses" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">💸 EXPENSES</Link>
+          <Link to="/financial-summary" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">💰 FINANCE</Link>  
+          <Link to="/admin/menu" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">🍔 MENU</Link>
+          <Link to="/admin/staff" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">👥 STAFF</Link>
+          <Link to="/admin/report" onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800 rounded-xl font-bold text-sm text-left">📈 SALES</Link>
+          
+         
+          <div className="md:hidden border-t border-slate-800 pt-3 mt-1 px-2 flex justify-between items-center text-slate-400">
+            <span className="text-xs font-bold">Logged in as:</span>
+            <span className="text-xs font-black text-blue-400">{user.staffName} ({user.role})</span>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }
