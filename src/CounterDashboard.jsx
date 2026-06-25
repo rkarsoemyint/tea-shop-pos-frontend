@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios'; 
 
-const API_URL = "https://tea-shop-pos-backend.onrender.com/api";
+
+// Backend API URL
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 function CounterDashboard() {
   const [orders, setOrders] = useState([]);
