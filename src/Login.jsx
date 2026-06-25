@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-
-// Backend API URL
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import { API_URL } from './config';
 
 function Login({ setUser }) {
   const [username, setUsername] = useState("");

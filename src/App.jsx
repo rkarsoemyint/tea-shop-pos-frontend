@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'; 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import axios from 'axios'; 
+import { API_URL } from './config';
 
 import Login from './Login';
 import StaffManagement from './StaffManagement';
@@ -11,8 +12,6 @@ import KitchenDashboard from './KitchenDashboard';
 import ExpenseAdmin from './ExpenseAdmin'; 
 import FinancialReport from './FinancialReport';
 
-// Backend API URL
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 function Navbar({ user, logout, isCartOpenMobile }) {
   if (!user || user.role !== "admin") return null;
