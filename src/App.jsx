@@ -78,6 +78,8 @@ function Navbar({ user, logout, isCartOpenMobile }) {
 }
 
 
+// --- (App.jsx ထဲက အခြားအပိုင်းတွေ အကုန် ဒီအတိုင်းထားပြီး WaiterSide တစ်ခုပဲ အစားထိုးပါ) ---
+
 function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -87,51 +89,38 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [loading, setLoading] = useState(false);
   const [myOrders, setMyOrders] = useState([]);
   
-
+  // 🔥 အော်ဒါအဟောင်း မှတ်ရန် Ref
   const previousOrdersRef = useRef([]);
+  
+  // 🔥 Mobile Browser အတွက် Audio ကို Track လုပ်ပြီး ဆွဲကိုင်ထားမည့် Ref
+  const audioRef = useRef(null);
 
- 
+  // Component စတက်ကတည်းက Audio Object တစ်ခုကို ကြိုဆောက်ထားမည်
+  useEffect(() => {
+    // public/notification.mp3 လမ်းကြောင်းကို ညွှန်ပေးပါ
+    audioRef.current = new Audio('/notification.mp3'); 
+  }, []);
 
+  // --- 🔊 ဖုန်းပေါ်တွင် Background/Foreground မရွေး ကျိန်းသေ အသံမြည်စေမည့် ဖန်ရှင် ---
   const playNotificationSound = () => {
-    try {
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0; // အစကနေ ပြန်ဖွင့်ရန်
+      audioRef.current.play().catch(err => {
+        console.error("အသံဖွင့်ရန် Browser က ငြင်းပယ်ပါသည် - ", err);
+      });
+    }
+  };
 
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      
-      const audioCtx = new AudioContextClass();
-      
+  const unlockAudio = () => {
+    if (audioRef.current) {
      
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      
-   
-      const osc1 = audioCtx.createOscillator();
-      const gain1 = audioCtx.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
-      gain1.gain.setValueAtTime(0.4, audioCtx.currentTime); 
-      osc1.connect(gain1);
-      gain1.connect(audioCtx.destination);
-      osc1.start();
-      osc1.stop(audioCtx.currentTime + 0.12);
-
-      setTimeout(() => {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(880, audioCtx.currentTime); 
-        gain2.gain.setValueAtTime(0.4, audioCtx.currentTime);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.start();
-        osc2.stop(audioCtx.currentTime + 0.25);
-      }, 150);
-
-    } catch (error) {
-      console.error("Audio စနစ် ချို့ယွင်းချက်:", error);
+      audioRef.current.play()
+        .then(() => {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+          console.log("🔊 Mobile Audio System: UNLOCKED SUCCESSFUL");
+        })
+        .catch(err => console.log("Audio unlock လုပ်၍မရသေးပါ"));
     }
   };
 
@@ -146,17 +135,14 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
       const resOrders = await axios.get(`${API_URL}/orders`);
       const activeOrders = resOrders.data.filter(o => ['pending', 'cooking', 'ready'].includes(o.status));
       
-      
+     
       activeOrders.forEach(newOrder => {
         const oldOrder = previousOrdersRef.current.find(o => o._id === newOrder._id);
-        
-       
         if (oldOrder && oldOrder.status !== 'ready' && newOrder.status === 'ready') {
           playNotificationSound(); 
         }
       });
 
-   
       previousOrdersRef.current = activeOrders;
       setMyOrders(activeOrders);
     } catch (err) {
@@ -216,15 +202,12 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    
+   
     <div 
       className="flex h-[calc(100vh-64px)] bg-slate-50 font-sans relative overflow-hidden"
-      onClick={() => {
-        const context = new (window.AudioContext || window.webkitAudioContext)();
-        if (context.state === 'suspended') context.resume();
-      }}
+      onClick={unlockAudio} 
     >
-      
+     
       <div className="w-full lg:w-2/3 p-4 sm:p-6 overflow-y-auto pb-24 lg:pb-6">
         <div className="flex justify-between items-center mb-6">
            <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight italic">TEA SHOP POS</h1>
