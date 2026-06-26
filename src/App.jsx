@@ -91,30 +91,39 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const previousOrdersRef = useRef([]);
 
  
+
   const playNotificationSound = () => {
     try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      
+      const audioCtx = new AudioContextClass();
+      
+     
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
-    
+      
+   
       const osc1 = audioCtx.createOscillator();
       const gain1 = audioCtx.createGain();
       osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5 note
-      gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
+      gain1.gain.setValueAtTime(0.4, audioCtx.currentTime); 
       osc1.connect(gain1);
       gain1.connect(audioCtx.destination);
       osc1.start();
       osc1.stop(audioCtx.currentTime + 0.12);
 
-  
       setTimeout(() => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
-        gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        osc2.frequency.setValueAtTime(880, audioCtx.currentTime); 
+        gain2.gain.setValueAtTime(0.4, audioCtx.currentTime);
         osc2.connect(gain2);
         gain2.connect(audioCtx.destination);
         osc2.start();
