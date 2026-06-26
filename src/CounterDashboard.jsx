@@ -8,16 +8,16 @@ function CounterDashboard() {
   const [paymentMethod, setPaymentMethod] = useState("CASH");
   const [activeInvoice, setActiveInvoice] = useState(null);
 
-  // Orders ဆွဲထုတ်ခြင်း
+
   const fetchOrders = async () => {
     try {
       const res = await axios.get(`${API_URL}/orders`);
       setOrders(res.data);
       
-      // လက်ရှိ ရွေးထားတဲ့ အော်ဒါ ရှိနေရင်...
+     
       if (selectedOrder) {
         const updated = res.data.find(o => o._id === selectedOrder._id);
-        // တကယ်လို့ အော်ဒါက paid ဖြစ်သွားပြီဆိုရင် Panel ကို အတင်းပိတ်ခိုင်းမယ် (သို့မဟုတ် updated data ကိုပဲ ထည့်မယ်)
+        
         if (updated) {
           setSelectedOrder(updated);
         }
@@ -33,7 +33,7 @@ function CounterDashboard() {
     return () => clearInterval(interval);
   }, [selectedOrder]);
 
-  // ပရင့်ထုတ်ခြင်း လုပ်ဆောင်ချက်
+ 
   useEffect(() => {
     if (activeInvoice) {
       window.print();
@@ -41,10 +41,10 @@ function CounterDashboard() {
     }
   }, [activeInvoice]);
 
-  // မရှင်းရသေးတဲ့ အော်ဒါများကိုပဲ Dashboard မှာ ပြရန်
+ 
   const activeOrders = orders.filter(o => o.status !== "paid");
 
-  // ငွေရှင်းခြင်း လုပ်ဆောင်ချက်
+ 
   const handleCheckout = async () => {
     if (!selectedOrder) return;
     
@@ -57,24 +57,23 @@ function CounterDashboard() {
         completedAt: completedTime
       });
       
-      // ပြန်ထုတ်မယ့် Voucher Invoice အတွက် Data အရင်ထည့်မယ်
+      
       setActiveInvoice({
         ...selectedOrder,
         paymentMethod: paymentMethod,
         completedAt: completedTime
       });
 
-      // 🔥 BUG FIX: ငွေရှင်းပြီးတာနဲ့ selectedOrder ကို ချက်ချင်း ရှင်းထုတ်ပြီး Panel ပိတ်မယ်
+      
       setSelectedOrder(null);
       
-      // Data ပြန်ဆွဲမယ်
+      
       await fetchOrders();
     } catch (err) {
       alert("❌ Ngwe Shin Yar Dwin Ah Mhar Shi Par The");
     }
   };
 
-  // 🔥 BUG FIX: ခလုတ်နှိပ်ပြီး အတင်းပိတ်ချင်တဲ့အခါ သုံးမယ့် Explicit Function
   const closePanel = () => {
     setSelectedOrder(null);
   };
@@ -82,7 +81,7 @@ function CounterDashboard() {
   return (
     <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)] bg-slate-100 font-sans relative overflow-hidden">
       
-      {/* 📊 ဘယ်ဘက်ခြမ်း - အော်ဒါကတ်များ */}
+    
       <div className="w-full lg:w-2/3 p-4 sm:p-6 overflow-y-auto h-full pb-20 lg:pb-6">
         <h2 className="text-xl sm:text-2xl font-black text-slate-800 mb-6 uppercase tracking-tight italic">Counter Dashboard (ငွေကိုင်မျက်နှာပြင်)</h2>
         
@@ -122,7 +121,6 @@ function CounterDashboard() {
         )}
       </div>
 
-      {/* 🧾 ညာဘက်ခြမ်း - ငွေရှင်းမည့် Slide Panel (Mobile မှာ အောက်က တက်လာမည်) */}
       <div className={`
         fixed lg:static inset-x-0 bottom-0 lg:inset-y-0 right-0 z-50 w-full lg:w-1/3 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shadow-2xl flex flex-col transition-transform duration-300 rounded-t-[2rem] lg:rounded-t-none h-[85vh] lg:h-full
         ${(selectedOrder && selectedOrder.status !== "paid") ? 'translate-y-0 lg:translate-y-0' : 'translate-y-full lg:translate-x-full lg:translate-y-0'}
@@ -130,13 +128,12 @@ function CounterDashboard() {
         {selectedOrder ? (
           <div className="flex flex-col h-full overflow-hidden">
           
-            {/* Panel Header */}
             <div className="p-5 sm:p-6 border-b bg-slate-50/50 flex justify-between items-center">
               <div>
                 <h3 className="font-black text-lg sm:text-xl text-slate-800">TABLE: {selectedOrder.tableNo}</h3>
                 <p className="text-[10px] text-slate-400 font-bold">Waiter: {selectedOrder.waiterName || 'Staff'}</p>
               </div>
-              {/* ပြင်ဆင်ထားသော ပိတ်ရန် ခလုတ် */}
+             
               <button 
                 onClick={closePanel} 
                 className="text-slate-400 hover:text-rose-600 text-sm font-black bg-slate-100 px-3 py-1.5 rounded-xl transition-colors active:scale-95"
@@ -145,7 +142,6 @@ function CounterDashboard() {
               </button>
             </div>
 
-            {/* Order Items List */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
               {selectedOrder.items.map((item, idx) => (
                 <div key={idx} className="flex justify-between items-center border-b border-slate-50 pb-3">
@@ -160,7 +156,6 @@ function CounterDashboard() {
               ))}
             </div>
 
-            {/* Checkout Area */}
             <div className="p-5 sm:p-6 border-t-2 border-slate-100 bg-slate-50/80 space-y-4 sm:space-y-5">
               <div>
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">ငွေချေမှုပုံစံ</label>
@@ -203,7 +198,6 @@ function CounterDashboard() {
         )}
       </div>
 
-      {/* 🖨️ Voucher Print Layout */}
       {activeInvoice && (
         <div className="print-container fixed inset-0 bg-white z-[9999] block font-sans text-black p-4 w-[80mm] mx-auto text-xs">
           <style>{`

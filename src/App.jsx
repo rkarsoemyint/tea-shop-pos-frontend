@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'; 
+import { useState, useEffect, useRef } from 'react'; 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import axios from 'axios'; 
 import { API_URL } from './config';
@@ -77,6 +77,7 @@ function Navbar({ user, logout, isCartOpenMobile }) {
   );
 }
 
+
 function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -85,8 +86,46 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [tableNo, setTableNo] = useState("");
   const [loading, setLoading] = useState(false);
   const [myOrders, setMyOrders] = useState([]);
+  
+
+  const previousOrdersRef = useRef([]);
 
  
+  const playNotificationSound = () => {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5 note
+      gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      osc1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      osc1.start();
+      osc1.stop(audioCtx.currentTime + 0.12);
+
+  
+      setTimeout(() => {
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+        gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start();
+        osc2.stop(audioCtx.currentTime + 0.25);
+      }, 150);
+
+    } catch (error) {
+      console.error("Audio စနစ် ချို့ယွင်းချက်:", error);
+    }
+  };
+
   const fetchData = async () => {
     try {
       const resMenu = await axios.get(`${API_URL}/menu`);
@@ -97,15 +136,28 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
 
       const resOrders = await axios.get(`${API_URL}/orders`);
       const activeOrders = resOrders.data.filter(o => ['pending', 'cooking', 'ready'].includes(o.status));
+      
+      
+      activeOrders.forEach(newOrder => {
+        const oldOrder = previousOrdersRef.current.find(o => o._id === newOrder._id);
+        
+       
+        if (oldOrder && oldOrder.status !== 'ready' && newOrder.status === 'ready') {
+          playNotificationSound(); 
+        }
+      });
+
+   
+      previousOrdersRef.current = activeOrders;
       setMyOrders(activeOrders);
     } catch (err) {
-      console.error("Data ဆွဲထုတ်ရာတွင် အหมားအယွင်းရှိနေပါသည်");
+      console.error("Data ဆွဲထုတ်ရာတွင် အမှားအယွင်းရှိနေပါသည်");
     }
   };
 
   useEffect(() => {
     fetchData();
-    const interval = setInterval(fetchData, 5000);
+    const interval = setInterval(fetchData, 4500);
     return () => clearInterval(interval);
   }, []);
 
@@ -155,9 +207,15 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <div className="flex h-[calc(100vh-64px)] bg-slate-50 font-sans relative overflow-hidden">
+    
+    <div 
+      className="flex h-[calc(100vh-64px)] bg-slate-50 font-sans relative overflow-hidden"
+      onClick={() => {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        if (context.state === 'suspended') context.resume();
+      }}
+    >
       
-   
       <div className="w-full lg:w-2/3 p-4 sm:p-6 overflow-y-auto pb-24 lg:pb-6">
         <div className="flex justify-between items-center mb-6">
            <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight italic">TEA SHOP POS</h1>
@@ -166,7 +224,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
            )}
         </div>
         
-     
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-none select-none">
           {categories.map(cat => (
             <button key={cat} onClick={() => setSelectedCategory(cat)}
@@ -177,7 +234,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
           ))}
         </div>
 
-   
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {filteredItems.map(item => (
             <button key={item._id} onClick={() => addToCart(item)} disabled={!item.available}
@@ -194,7 +250,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
         </div>
       </div>
 
-   
       <div className={`
         fixed lg:static inset-y-0 right-0 z-40 w-full sm:w-[400px] lg:w-1/3 bg-white border-l border-slate-200 shadow-2xl flex flex-col transition-transform duration-300
         ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
@@ -208,7 +263,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
           </div>
         </div>
         
-      
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {cart.length === 0 && (
             <div className="text-center py-16">
@@ -230,7 +284,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
             </div>
           ))}
 
-       
           {myOrders.length > 0 && (
             <div className="mt-8 pt-4 border-t-2 border-dashed border-slate-100">
               <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">Kitchen Status</h4>
@@ -252,7 +305,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
           )}
         </div>
 
-      
         <div className="p-4 sm:p-6 border-t-2 border-slate-100 bg-slate-50/80 space-y-3">
           <input type="text" value={tableNo} onChange={(e) => setTableNo(e.target.value)}
             placeholder="TABLE NO (T-01)" className="w-full border-none rounded-xl px-4 py-3 outline-none focus:ring-4 focus:ring-blue-100 font-black text-center text-xl bg-white shadow-inner uppercase"
@@ -269,7 +321,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
         </div>
       </div>
 
-    
       {cart.length > 0 && (
         <div className="lg:hidden fixed bottom-4 inset-x-4 z-30 animate-in fade-in slide-in-from-bottom-4 duration-300">
           <button 
