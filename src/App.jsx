@@ -12,6 +12,9 @@ import KitchenDashboard from './KitchenDashboard';
 import ExpenseAdmin from './ExpenseAdmin'; 
 import FinancialReport from './FinancialReport';
 
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 function Navbar({ user, logout, isCartOpenMobile }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -78,8 +81,6 @@ function Navbar({ user, logout, isCartOpenMobile }) {
 }
 
 
-// --- (App.jsx ထဲက အခြားအပိုင်းတွေ အကုန် ဒီအတိုင်းထားပြီး WaiterSide တစ်ခုပဲ အစားထိုးပါ) ---
-
 function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -89,22 +90,20 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
   const [loading, setLoading] = useState(false);
   const [myOrders, setMyOrders] = useState([]);
   
-  // 🔥 အော်ဒါအဟောင်း မှတ်ရန် Ref
   const previousOrdersRef = useRef([]);
   
-  // 🔥 Mobile Browser အတွက် Audio ကို Track လုပ်ပြီး ဆွဲကိုင်ထားမည့် Ref
+ 
   const audioRef = useRef(null);
 
-  // Component စတက်ကတည်းက Audio Object တစ်ခုကို ကြိုဆောက်ထားမည်
+  
   useEffect(() => {
-    // public/notification.mp3 လမ်းကြောင်းကို ညွှန်ပေးပါ
+   
     audioRef.current = new Audio('/notification.mp3'); 
   }, []);
 
-  // --- 🔊 ဖုန်းပေါ်တွင် Background/Foreground မရွေး ကျိန်းသေ အသံမြည်စေမည့် ဖန်ရှင် ---
   const playNotificationSound = () => {
     if (audioRef.current) {
-      audioRef.current.currentTime = 0; // အစကနေ ပြန်ဖွင့်ရန်
+      audioRef.current.currentTime = 0; 
       audioRef.current.play().catch(err => {
         console.error("အသံဖွင့်ရန် Browser က ငြင်းပယ်ပါသည် - ", err);
       });
@@ -135,11 +134,24 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
       const resOrders = await axios.get(`${API_URL}/orders`);
       const activeOrders = resOrders.data.filter(o => ['pending', 'cooking', 'ready'].includes(o.status));
       
-     
       activeOrders.forEach(newOrder => {
         const oldOrder = previousOrdersRef.current.find(o => o._id === newOrder._id);
+        
+       
         if (oldOrder && oldOrder.status !== 'ready' && newOrder.status === 'ready') {
           playNotificationSound(); 
+          
+         
+          toast.success(`🔔 ဝိုင်းနံပါတ် [ ${newOrder.tableNo} ] အော်ဒါ အဆင်သင့်ဖြစ်ပါပြီ။`, {
+            position: "top-center", 
+            autoClose: 5000,      
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",     
+          });
         }
       });
 
@@ -334,8 +346,6 @@ function WaiterSide({ user, logout, setShowCartMobile, showCartMobile }) {
 
 function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user")));
-  
-
   const [showCartMobile, setShowCartMobile] = useState(false);
 
   const handleLogout = () => {
@@ -346,8 +356,11 @@ function App() {
   return (
     <Router>
       <div className="min-h-screen bg-slate-50">
-      
         <Navbar user={user} logout={handleLogout} isCartOpenMobile={showCartMobile} />
+        
+     
+        <ToastContainer />
+
         <Routes>
           {!user ? (
             <Route path="*" element={<Login setUser={setUser} />} />
@@ -357,10 +370,8 @@ function App() {
                 <Route path="*" element={<KitchenDashboard user={user} logout={handleLogout} />} />
               ) : (
                 <>
-              
                   <Route path="/" element={<WaiterSide user={user} logout={handleLogout} showCartMobile={showCartMobile} setShowCartMobile={setShowCartMobile} />} />
                   <Route path="/kitchen" element={<KitchenDashboard user={user} logout={handleLogout} />} />
-    
                   <Route path="/counter" element={user.role === "admin" ? <CounterDashboard user={user} logout={handleLogout} /> : <Navigate to="/" />} />
                   <Route path="/admin/menu" element={user.role === "admin" ? <MenuAdmin user={user} logout={handleLogout} /> : <Navigate to="/" />} />
                   <Route path="/admin/staff" element={user.role === "admin" ? <StaffManagement user={user} logout={handleLogout} /> : <Navigate to="/" />} />
